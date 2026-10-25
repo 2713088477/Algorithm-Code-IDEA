@@ -1,5 +1,7 @@
 package ZuoVideo67;
 
+import java.util.Arrays;
+
 //测试链接: https://leetcode.cn/problems/longest-common-subsequence/
 public class Code03_LongestCommonSubsequence {
     //最原始的暴力递归
@@ -41,4 +43,80 @@ public class Code03_LongestCommonSubsequence {
         }
         return ans;
     }
+
+    //基于优化后的暴力递归 改为 记忆化搜索
+    public int longestCommonSubsequence3(String text1, String text2) {
+        char[] s1 = text1.toCharArray();
+        char[] s2 = text2.toCharArray();
+        int n = s1.length,m = s2.length;
+        int[][] dp = new int[n+1][m+1];
+        for(int[] d:dp){
+            Arrays.fill(d,-1);
+        }
+        return f3(s1,s2,s1.length,s2.length,dp);
+    }
+    public int f3(char[] s1,char[] s2,int len1,int len2,int[][] dp){
+        if(len1==0 || len2==0){
+            return 0;
+        }
+        if(dp[len1][len2] != -1){
+            return dp[len1][len2];
+        }
+        int ans = 0;
+        if(s1[len1-1] == s2[len2-1]){
+            ans = f3(s1,s2,len1-1,len2-1,dp)+1;
+        }else{
+            ans = Math.max(f3(s1,s2,len1-1,len2,dp),f3(s1,s2,len1,len2-1,dp));
+        }
+        dp[len1][len2] = ans;
+        return ans;
+    }
+
+    //记忆化搜索 改为 从底到顶的动态规划
+    public int longestCommonSubsequence4(String text1, String text2) {
+        char[] s1 = text1.toCharArray();
+        char[] s2 = text2.toCharArray();
+        int n = s1.length,m = s2.length;
+        int[][] dp = new int[n+1][m+1];
+        for(int i=1;i<=n;i++){
+            for(int j=1;j<=m;j++){
+                if(s1[i-1] == s2[j-1]){
+                    dp[i][j] = dp[i-1][j-1] + 1;
+                }else{
+                    dp[i][j] = Math.max(dp[i-1][j],dp[i][j-1]);
+                }
+            }
+        }
+        return dp[n][m];
+    }
+
+    //从底到顶的动态规划 改为 空间压缩
+    public int longestCommonSubsequence5(String text1, String text2) {
+        char[] s1,s2;
+        if(text1.length() > text2.length()){
+            s1 = text1.toCharArray();
+            s2 = text2.toCharArray();
+        }else{
+            s1 = text2.toCharArray();
+            s2 = text1.toCharArray();
+        }
+        int n = s1.length,m = s2.length;
+        int[] dp = new int[m+1];
+        for(int i=1;i<=n;i++){
+            //用一个变量来记住左上角的值
+            int leftUp = 0,backup;
+            for(int j=1;j<=m;j++){
+                backup = dp[j];
+                if(s1[i-1] == s2[j-1]){
+                    dp[j] = leftUp + 1;
+                }else{
+                    //dp[j-1]代表左边的值，dp[j]没更新之前，代表上边的值
+                    dp[j] = Math.max(dp[j-1],dp[j]);
+                }
+                leftUp = backup;
+            }
+        }
+        return dp[m];
+    }
+
 }
