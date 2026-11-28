@@ -3,6 +3,9 @@ package ZuoVideo67;
 import java.io.*;
 import java.util.Arrays;
 
+/**
+ * 测试链接: https://www.nowcoder.com/practice/aaefe5896cce4204b276e213e725f3ea
+ */
 public class Code05_BinaryTree {
     public static long mod = (long)1e9+7;
     public static int n,m;
